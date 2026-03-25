@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小探險家 - 粵語認字遊戲</title>
+    <style>
+        body { 
+            font-family: 'Microsoft JhengHei', '微軟正黑體', sans-serif; 
+            text-align: center; 
+            background-color: #fff9c4; /* 溫暖的黃色背景 */
+            margin: 0; 
+            padding: 20px; 
+        }
+        #game-container { 
+            max-width: 500px; 
+            margin: auto; 
+            background: white; 
+            padding: 40px 20px; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 0 #fbc02d; /* 粗線條陰影，更有卡通感 */
+            border: 5px solid #f9a825;
+        }
+        h1 { color: #ef6c00; font-size: 28px; }
+        .score-board { 
+            font-size: 24px; 
+            margin-bottom: 20px; 
+            color: #2e7d32; 
+            background: #e8f5e9;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 20px;
+        }
+        /* 大字展示區 */
+        .word-display { 
+            font-size: 70px; 
+            margin: 30px 0; 
+            cursor: pointer; 
+            color: #1565c0; 
+            background-color: #e3f2fd;
+            border: 6px dashed #64b5f6; 
+            border-radius: 25px; 
+            padding: 40px 10px;
+            transition: transform 0.2s;
+        }
+        .word-display:active { transform: scale(0.9); }
+        
+        .btn { 
+            font-size: 24px; 
+            padding: 15px 40px; 
+            cursor: pointer; 
+            background-color: #ff7043; 
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            box-shadow: 0 5px 0 #d84315;
+            margin-top: 20px;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: none; }
+        
+        .hint { color: #795548; font-size: 18px; margin-top: 15px; font-weight: bold; }
+        .icon { font-size: 40px; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="icon">🤠🎒🔍</div>
+    <h1>小小探險家認字樂園</h1>
+    
+    <div class="score-board">⭐ 探險分數: <span id="score">0</span></div>
+    
+    <div class="hint">點擊文字，跟著讀：</div>
+    
+    <div class="word-display" id="word-box" onclick="speakWord()">?</div>
+    
+    <button class="btn" onclick="nextWord()">下一關 ➔</button>
+    
+    <p style="color: #999; margin-top: 25px;">（請確保裝置已開啟聲音）</p>
+</div>
+
+<script>
+    // 你的指定詞庫
+    const words = ["探險家", "學習", "學校", "蘋果", "太陽", "貓咪"];
+    let currentWord = "";
+    let score = 0;
+
+    // 切換下一個詞
+    function nextWord() {
+        // 隨機選一個詞（避免重複）
+        let nextIndex;
+        do {
+            nextIndex = Math.floor(Math.random() * words.length);
+        } while (words[nextIndex] === currentWord);
+        
+        currentWord = words[nextIndex];
+        document.getElementById('word-box').innerText = currentWord;
+        
+        // 自動朗讀
+        speakWord(false); 
+    }
+
+    // 粵語發音函數
+    function speakWord(addScore = true) {
+        if (!currentWord) return;
+        
+        // 停止之前的發音，避免重疊
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(currentWord);
+        utterance.lang = 'zh-HK'; // 指定粵語
+        utterance.rate = 0.7;    // 慢速方便學習
+        utterance.pitch = 1.2;   // 稍微高音一點，聽起來比較親切
+        
+        window.speechSynthesis.speak(utterance);
+        
+        // 如果是點擊觸發（非自動），就加分
+        if (addScore) {
+            score += 10;
+            document.getElementById('score').innerText = score;
+            // 簡單的視覺回饋
+            document.getElementById('word-box').style.backgroundColor = "#fff9c4";
+            setTimeout(() => {
+                document.getElementById('word-box').style.backgroundColor = "#e3f2fd";
+            }, 200);
+        }
+    }
+
+    // 網頁開啟時自動開始
+    window.onload = nextWord;
+</script>
+
+</body>
+</html>
